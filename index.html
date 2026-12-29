@@ -34,7 +34,7 @@ h1{font-family:'Pacifico',cursive;font-size:2.5rem;text-shadow:0 0 5px #fff,0 0 
 .assinatura{font-family:'Pacifico',cursive;font-size:1.45rem;color:#00f3ff;text-shadow:0 0 10px #00f3ff;margin-top:14px}
 .btn-fogos{margin-top:14px;padding:9px 20px;font-size:.85rem;font-weight:600;color:#ffe600;background:rgba(255,230,0,.1);border:1.5px solid #ffe600;border-radius:50px;cursor:pointer;transition:.3s}
 .btn-fogos:hover{background:#ffe600;color:#070510}
-#yt{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+#yt{position:fixed;top:-100px;left:-100px;width:10px;height:10px;opacity:.01;pointer-events:none}
 @media(max-width:500px){h1{font-size:2rem}.foto-card{width:calc(33.333% - 7px);padding:4px}.foto-card p{font-size:.66rem}.box{min-width:65px}.box span{font-size:1.4rem}}
 </style>
 </head>
@@ -46,11 +46,11 @@ h1{font-family:'Pacifico',cursive;font-size:2.5rem;text-shadow:0 0 5px #fff,0 0 
     <p class="sub">Nossos momentos & Contagem para 2027</p>
     <h1>Feliz Ano Novo, Meu Amor ❤️</h1>
     <div class="galeria">
-        <div class="foto-card"><img src="https://ibb.co"><p>O melhor presente do meu Natal 🎄❤️</p></div>
-        <div class="foto-card"><img src="https://ibb.co"><p>Encerrando o ano com quem eu amo ✨</p></div>
-        <div class="foto-card"><img src="https://ibb.co"><p>Nosso brilho de fim de ano 🌟</p></div>
-        <div class="foto-card"><img src="https://ibb.co"><p>Magia de Natal ao seu lado 🎅💕</p></div>
-        <div class="foto-card"><img src="https://ibb.co"><p>Prontos para viver 2027 juntos 🥂</p></div>
+        <div class="foto-card"><img src="https://ibb.co" alt="Foto 1"><p>O melhor presente do meu Natal 🎄❤️</p></div>
+        <div class="foto-card"><img src="https://ibb.co" alt="Foto 2"><p>Encerrando o ano com quem eu amo ✨</p></div>
+        <div class="foto-card"><img src="https://ibb.co" alt="Foto 3"><p>Nosso brilho de fim de ano 🌟</p></div>
+        <div class="foto-card"><img src="https://ibb.co" alt="Foto 4"><p>Magia de Natal ao seu lado 🎅💕</p></div>
+        <div class="foto-card"><img src="https://ibb.co" alt="Foto 5"><p>Prontos para viver 2027 juntos 🥂</p></div>
     </div>
     <div class="countdown" id="cd">
         <div class="box"><span id="d">00</span><small>Dias</small></div>
@@ -73,7 +73,7 @@ h1{font-family:'Pacifico',cursive;font-size:2.5rem;text-shadow:0 0 5px #fff,0 0 
 <script src="https://youtube.com"></script>
 <script>
 let pl,on=0,st=0;
-function onYouTubeIframeAPIReady(){pl=new YT.Player('yt',{videoId:'P-lxOj0XpEE',playerVars:{loop:1,playlist:'P-lxOj0XpEE'},events:{onStateChange:e=>{const b=document.getElementById('mBtn');on=e.data===1;b.classList.toggle('playing',on);b.innerText=on?'⏸️ Pausar: Djavan - Oceano':'🎵 Tocar música: Djavan - Oceano'}}})}
+function onYouTubeIframeAPIReady(){pl=new YT.Player('yt',{height:'10',width:'10',videoId:'P-lxOj0XpEE',playerVars:{playsinline:1,loop:1,playlist:'P-lxOj0XpEE'},events:{onStateChange:e=>{const b=document.getElementById('mBtn');on=e.data===1;b.classList.toggle('playing',on);b.innerText=on?'⏸️ Pausar: Djavan - Oceano':'🎵 Tocar música: Djavan - Oceano'}}})}
 function toggleMusic(){if(pl&&pl.playVideo){st=1;on?pl.pauseVideo():pl.playVideo()}}
 function abrirCarta(){document.getElementById('cartaBox').classList.add('aberta');document.getElementById('btnAbrir').style.display='none';rajada();if(!st&&pl&&pl.playVideo){st=1;pl.playVideo()}setTimeout(()=>document.getElementById('cartaBox').scrollIntoView({behavior:'smooth',block:'nearest'}),100)}
 const tgt=new Date("Jan 1, 2027 00:00:00").getTime(),f=n=>n<10?"0"+n:n;
