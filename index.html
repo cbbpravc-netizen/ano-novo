@@ -316,27 +316,27 @@ h1 {
     <div class="galeria">
 
         <div class="foto-card">
-            <img src="https://i.ibb.co/8gJ8DL10/IMG-20261228-WA0000.jpg" alt="Nosso momento 1">
+            <img loading="lazy" src="https://i.ibb.co/8gJ8DL10/IMG-20261228-WA0000.jpg" alt="Nosso momento 1">
             <p>O melhor presente do meu Natal 🎄❤️</p>
         </div>
 
         <div class="foto-card">
-            <img src="https://i.ibb.co/0j2kqnZY/IMG-20261225-WA0088.jpg" alt="Nosso momento 2">
+            <img loading="lazy" src="https://i.ibb.co/0j2kqnZY/IMG-20261225-WA0088.jpg" alt="Nosso momento 2">
             <p>Encerrando o ano com quem eu amo ✨</p>
         </div>
 
         <div class="foto-card">
-            <img src="https://i.ibb.co/yBP4G5Xd/IMG-20261225-WA0087.jpg" alt="Nosso momento 3">
+            <img loading="lazy" src="https://i.ibb.co/yBP4G5Xd/IMG-20261225-WA0087.jpg" alt="Nosso momento 3">
             <p>Nosso brilho de fim de ano 🌟</p>
         </div>
 
         <div class="foto-card">
-            <img src="https://i.ibb.co/twNspw2Q/IMG-20261225-WA0081.jpg" alt="Nosso momento 4">
+            <img loading="lazy" src="https://i.ibb.co/twNspw2Q/IMG-20261225-WA0081.jpg" alt="Nosso momento 4">
             <p>Magia de Natal ao seu lado 🎅💕</p>
         </div>
 
         <div class="foto-card">
-            <img src="https://i.ibb.co/6qnWVNk/IMG-20261225-WA0079.jpg" alt="Nosso momento 5">
+            <img loading="lazy" src="https://i.ibb.co/6qnWVNk/IMG-20261225-WA0079.jpg" alt="Nosso momento 5">
             <p>Prontos para viver 2027 juntos 🥂</p>
         </div>
 
@@ -533,16 +533,24 @@ function upd() {
 setInterval(upd, 1000);
 upd();
 
-// FOGOS DE CORAÇÕES
+// SISTEMA DE PARTÍCULAS OTIMIZADO
 
 const c = document.getElementById('c');
-const x = c.getContext('2d');
+const x = c.getContext('2d', { alpha: true });
+
+const celular = window.innerWidth < 600;
+
+// Limites para evitar sobrecarga
+const LIMITE_FOGOS = celular ? 180 : 280;
+const LIMITE_CHUVA = celular ? 100 : 160;
 
 function rs() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    c.width = window.innerWidth * dpr;
-    c.height = window.innerHeight * dpr;
+    // Resolução reduzida em celulares
+    const dpr = Math.min(window.devicePixelRatio || 1, celular ? 1.2 : 1.5);
+
+    c.width = Math.floor(window.innerWidth * dpr);
+    c.height = Math.floor(window.innerHeight * dpr);
 
     c.style.width = window.innerWidth + 'px';
     c.style.height = window.innerHeight + 'px';
@@ -567,6 +575,12 @@ let pts = [];
 let nomeParticulas = [];
 let nomeAtivo = false;
 let nomeInicio = 0;
+let abaVisivel = true;
+
+// Pausa quando a pessoa sai da página
+document.addEventListener('visibilitychange', function() {
+    abaVisivel = !document.hidden;
+});
 
 // DESENHAR CORAÇÃO
 
@@ -583,8 +597,6 @@ function desenharCoracao(px, py, tamanho, cor) {
     x.closePath();
 
     x.fillStyle = cor;
-    x.shadowColor = cor;
-    x.shadowBlur = 12;
     x.fill();
 
     x.restore();
@@ -593,6 +605,12 @@ function desenharCoracao(px, py, tamanho, cor) {
 // EXPLOSÃO NORMAL
 
 function boom(px, py, quantidade = 40) {
+
+    const disponivel = LIMITE_FOGOS - pts.length;
+
+    quantidade = Math.min(quantidade, disponivel);
+
+    if (quantidade <= 0) return;
 
     const col = cols[Math.random() * cols.length | 0];
 
@@ -607,7 +625,7 @@ function boom(px, py, quantidade = 40) {
             vx: Math.cos(a) * sp,
             vy: Math.sin(a) * sp,
             vida: 1,
-            tamanho: Math.random() * 8 + 8,
+            tamanho: Math.random() * 5 + 5,
             col: col
         });
     }
@@ -623,14 +641,15 @@ function rajada() {
 
             boom(
                 Math.random() * window.innerWidth * .8 + window.innerWidth * .1,
-                Math.random() * window.innerHeight * .5 + window.innerHeight * .1
+                Math.random() * window.innerHeight * .5 + window.innerHeight * .1,
+                30
             );
 
         }, i * 250);
     }
 }
 
-// CRIAR PARTÍCULAS QUE FORMAM RAYSSA
+// CRIAR PARTÍCULAS PARA RAYSSA
 
 function criarNomeRayssa() {
 
@@ -643,7 +662,6 @@ function criarNomeRayssa() {
     temporario.width = largura;
     temporario.height = altura;
 
-    // Mantém o nome no tamanho grande anterior
     const fonte = Math.min(largura * 0.25, 150);
 
     tc.font = `800 ${fonte}px Montserrat`;
@@ -659,8 +677,8 @@ function criarNomeRayssa() {
 
     nomeParticulas = [];
 
-    // Mais partículas para deixar as letras definidas
-    const passo = largura < 500 ? 4 : 5;
+    // Densidade equilibrada para celular
+    const passo = celular ? 6 : 5;
 
     for (let py = 0; py < altura; py += passo) {
 
@@ -675,7 +693,7 @@ function criarNomeRayssa() {
                     y: altura + Math.random() * 100,
                     alvoX: px,
                     alvoY: py,
-                    tamanho: Math.random() * 2.5 + 1.8,
+                    tamanho: Math.random() * 2 + 1.5,
                     col: Math.random() > .5 ? '#ff80ab' : '#00f3ff'
                 });
 
@@ -687,39 +705,53 @@ function criarNomeRayssa() {
     nomeInicio = Date.now();
 }
 
-// GRANDE ESPETÁCULO PARA RAYSSA
+// FOGOS ESPECIAIS PARA RAYSSA
 
 function fogosRayssa() {
 
     const centroX = window.innerWidth / 2;
     const centroY = window.innerHeight * .34;
 
-    boom(centroX, centroY, 180);
+    boom(centroX, centroY, 70);
 
     setTimeout(() => {
-        boom(window.innerWidth * .2, centroY, 90);
-        boom(window.innerWidth * .8, centroY, 90);
+        boom(window.innerWidth * .2, centroY, 45);
+        boom(window.innerWidth * .8, centroY, 45);
     }, 350);
 
     setTimeout(() => {
-        boom(centroX, centroY + 70, 100);
+        boom(centroX, centroY + 70, 50);
         criarNomeRayssa();
     }, 700);
 
     setTimeout(() => {
-        boom(window.innerWidth * .15, window.innerHeight * .2, 70);
-        boom(window.innerWidth * .85, window.innerHeight * .2, 70);
+        boom(window.innerWidth * .15, window.innerHeight * .2, 35);
+        boom(window.innerWidth * .85, window.innerHeight * .2, 35);
     }, 1200);
 }
 
-// ANIMAÇÃO PRINCIPAL
+// ANIMAÇÃO PRINCIPAL OTIMIZADA
 
-(function loop() {
+let ultimoQuadro = 0;
+
+function loop(tempo) {
+
+    requestAnimationFrame(loop);
+
+    if (!abaVisivel) return;
+
+    // Limita a taxa de quadros em celulares
+    if (celular && tempo - ultimoQuadro < 25) return;
+
+    ultimoQuadro = tempo;
 
     x.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-    // Corações caindo por toda a tela
-    if (Math.random() < .22 && pts.length < 450) {
+    // Corações caindo
+    if (
+        Math.random() < .12 &&
+        pts.length < LIMITE_CHUVA
+    ) {
 
         pts.push({
             x: Math.random() * window.innerWidth,
@@ -727,23 +759,26 @@ function fogosRayssa() {
             vx: (Math.random() - .5) * 1.2,
             vy: Math.random() * 1.5 + .5,
             vida: 1,
-            tamanho: Math.random() * 7 + 5,
+            tamanho: Math.random() * 6 + 4,
             col: cols[Math.random() * cols.length | 0],
             queda: true
         });
     }
 
     // Fogos automáticos
-    if (Math.random() < .018 && pts.length < 500) {
+    if (
+        Math.random() < .008 &&
+        pts.length < LIMITE_FOGOS
+    ) {
 
         boom(
             Math.random() * window.innerWidth,
             Math.random() * window.innerHeight * .55,
-            35
+            20
         );
     }
 
-    // Atualizar partículas
+    // Atualização dos fogos e corações
     for (let i = pts.length - 1; i >= 0; i--) {
 
         const p = pts[i];
@@ -766,7 +801,7 @@ function fogosRayssa() {
             p.x += p.vx;
             p.y += p.vy;
 
-            p.vida -= .012;
+            p.vida -= .015;
 
             if (p.vida <= 0) {
                 pts.splice(i, 1);
@@ -787,26 +822,26 @@ function fogosRayssa() {
         x.restore();
     }
 
-    // Nome formado somente por partículas
+    // NOME FORMADO SOMENTE POR PARTÍCULAS
     if (nomeAtivo) {
 
-        const tempo = Date.now() - nomeInicio;
+        const tempoNome = Date.now() - nomeInicio;
 
         for (let i = 0; i < nomeParticulas.length; i++) {
 
             const p = nomeParticulas[i];
 
-            // Movimento de convergência até formar as letras
             p.x += (p.alvoX - p.x) * .055;
             p.y += (p.alvoY - p.y) * .055;
 
-            // Desenha apenas os pontos, sem texto sólido
             x.save();
 
             x.globalAlpha = .95;
-            x.shadowColor = p.col;
-            x.shadowBlur = 12;
             x.fillStyle = p.col;
+
+            // Brilho reduzido para melhorar desempenho
+            x.shadowColor = p.col;
+            x.shadowBlur = celular ? 4 : 7;
 
             x.beginPath();
             x.arc(p.x, p.y, p.tamanho, 0, Math.PI * 2);
@@ -815,39 +850,35 @@ function fogosRayssa() {
             x.restore();
         }
 
-        // O nome se desfaz depois de 8 segundos
-        if (tempo > 8000) {
+        // Dissolve o nome após 8 segundos
+        if (tempoNome > 8000) {
 
-            if (nomeParticulas.length > 0) {
+            for (let i = 0; i < 2; i++) {
 
-                for (let i = 0; i < 3; i++) {
+                if (nomeParticulas.length === 0) break;
 
-                    if (nomeParticulas.length === 0) break;
+                const p = nomeParticulas.pop();
 
-                    const p = nomeParticulas.pop();
+                pts.push({
+                    x: p.x,
+                    y: p.y,
+                    vx: (Math.random() - .5) * 5,
+                    vy: Math.random() * -4 - 1,
+                    vida: 1,
+                    tamanho: 7,
+                    col: '#ff80ab'
+                });
+            }
 
-                    pts.push({
-                        x: p.x,
-                        y: p.y,
-                        vx: (Math.random() - .5) * 5,
-                        vy: Math.random() * -4 - 1,
-                        vida: 1,
-                        tamanho: 9,
-                        col: '#ff80ab'
-                    });
-                }
-
-            } else {
-
+            if (nomeParticulas.length === 0) {
                 nomeAtivo = false;
-
             }
         }
     }
+}
 
-    requestAnimationFrame(loop);
-
-})();
+// Inicia a animação
+requestAnimationFrame(loop);
 
 </script>
 
