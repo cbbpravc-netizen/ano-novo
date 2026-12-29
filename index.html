@@ -630,7 +630,7 @@ function rajada() {
     }
 }
 
-// CRIAR PARTÍCULAS PARA O NOME
+// CRIAR PARTÍCULAS QUE FORMAM RAYSSA
 
 function criarNomeRayssa() {
 
@@ -643,7 +643,7 @@ function criarNomeRayssa() {
     temporario.width = largura;
     temporario.height = altura;
 
-    // Mesmo tamanho do texto final
+    // Mantém o nome no tamanho grande anterior
     const fonte = Math.min(largura * 0.25, 150);
 
     tc.font = `800 ${fonte}px Montserrat`;
@@ -659,7 +659,8 @@ function criarNomeRayssa() {
 
     nomeParticulas = [];
 
-    const passo = largura < 500 ? 5 : 7;
+    // Mais partículas para deixar as letras definidas
+    const passo = largura < 500 ? 4 : 5;
 
     for (let py = 0; py < altura; py += passo) {
 
@@ -674,7 +675,7 @@ function criarNomeRayssa() {
                     y: altura + Math.random() * 100,
                     alvoX: px,
                     alvoY: py,
-                    tamanho: Math.random() * 2 + 1.5,
+                    tamanho: Math.random() * 2.5 + 1.8,
                     col: Math.random() > .5 ? '#ff80ab' : '#00f3ff'
                 });
 
@@ -684,52 +685,6 @@ function criarNomeRayssa() {
 
     nomeAtivo = true;
     nomeInicio = Date.now();
-}
-
-// NOME RAYSSA - VISUAL ORIGINAL, MAIOR E COM BRILHO
-
-function desenharNomeRayssa() {
-
-    const largura = window.innerWidth;
-    const altura = window.innerHeight;
-
-    // Nome maior, adaptado ao tamanho da tela
-    const tamanho = Math.min(largura * 0.25, 150);
-
-    const nomeY = altura * 0.34;
-
-    x.save();
-
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.font = `800 ${tamanho}px Montserrat`;
-
-    // Brilho rosa suave
-    x.shadowColor = '#ff1493';
-    x.shadowBlur = 35;
-
-    // Contorno rosa delicado
-    x.lineJoin = 'round';
-    x.lineWidth = 3;
-    x.strokeStyle = '#ff69b4';
-    x.strokeText('Rayssa', largura / 2, nomeY);
-
-    // Degradê branco e rosa
-    const gradiente = x.createLinearGradient(
-        0,
-        nomeY - tamanho / 2,
-        0,
-        nomeY + tamanho / 2
-    );
-
-    gradiente.addColorStop(0, '#ffffff');
-    gradiente.addColorStop(0.5, '#ffb6d9');
-    gradiente.addColorStop(1, '#ff1493');
-
-    x.fillStyle = gradiente;
-    x.fillText('Rayssa', largura / 2, nomeY);
-
-    x.restore();
 }
 
 // GRANDE ESPETÁCULO PARA RAYSSA
@@ -832,7 +787,7 @@ function fogosRayssa() {
         x.restore();
     }
 
-    // Partículas que formam o nome
+    // Nome formado somente por partículas
     if (nomeAtivo) {
 
         const tempo = Date.now() - nomeInicio;
@@ -841,11 +796,14 @@ function fogosRayssa() {
 
             const p = nomeParticulas[i];
 
+            // Movimento de convergência até formar as letras
             p.x += (p.alvoX - p.x) * .055;
             p.y += (p.alvoY - p.y) * .055;
 
+            // Desenha apenas os pontos, sem texto sólido
             x.save();
-            x.globalAlpha = .9;
+
+            x.globalAlpha = .95;
             x.shadowColor = p.col;
             x.shadowBlur = 12;
             x.fillStyle = p.col;
@@ -863,6 +821,8 @@ function fogosRayssa() {
             if (nomeParticulas.length > 0) {
 
                 for (let i = 0; i < 3; i++) {
+
+                    if (nomeParticulas.length === 0) break;
 
                     const p = nomeParticulas.pop();
 
@@ -883,9 +843,6 @@ function fogosRayssa() {
 
             }
         }
-
-        // Texto sólido por cima das partículas
-        desenharNomeRayssa();
     }
 
     requestAnimationFrame(loop);
