@@ -4,20 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Feliz 2027, Meu Amor! ✨</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#070510;color:#fff;font-family:'Montserrat',sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;overflow-x:hidden;padding:20px 0}
 canvas{position:fixed;inset:0;z-index:1;pointer-events:none}
-.container{position:relative;z-index:2;background:rgba(18,12,36,.82);backdrop-filter:blur(10px);border:2px solid rgba(255,0,127,.55);box-shadow:0 0 25px rgba(255,0,127,.4),inset 0 0 18px rgba(0,243,255,.2);border-radius:24px;padding:26px 20px;max-width:660px;width:92%;text-align:center}
-.music-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(0,243,255,.12);border:1.5px solid #00f3ff;color:#00f3ff;padding:7px 16px;border-radius:50px;font-size:.8rem;font-weight:600;cursor:pointer;margin-bottom:14px;transition:.3s}
+.container{position:relative;z-index:2;background:rgba(18,12,36,.85);backdrop-filter:blur(10px);border:2px solid rgba(255,0,127,.55);box-shadow:0 0 25px rgba(255,0,127,.4),inset 0 0 18px rgba(0,243,255,.2);border-radius:24px;padding:26px 20px;max-width:660px;width:92%;text-align:center}
+.music-box{margin-bottom:16px}
+.music-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(0,243,255,.12);border:1.5px solid #00f3ff;color:#00f3ff;padding:8px 18px;border-radius:50px;font-size:.82rem;font-weight:600;cursor:pointer;transition:.3s}
 .music-btn:hover,.music-btn.playing{background:#00f3ff;color:#070510;box-shadow:0 0 18px #00f3ff}
+.yt-wrap{max-width:300px;margin:10px auto 0;border-radius:12px;overflow:hidden;border:1px solid rgba(0,243,255,.4);display:none}
+.yt-wrap.ativo{display:block}
 .sub{font-size:.85rem;text-transform:uppercase;letter-spacing:2.5px;color:#00f3ff;text-shadow:0 0 8px #00f3ff;margin-bottom:6px;font-weight:600}
 h1{font-family:'Pacifico',cursive;font-size:2.5rem;text-shadow:0 0 5px #fff,0 0 15px #ff007f,0 0 28px #ff007f;margin-bottom:16px;line-height:1.2}
 .galeria{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0 20px}
 .foto-card{width:calc(33.333% - 7px);background:rgba(10,6,25,.9);border:1.5px solid rgba(255,0,127,.65);border-radius:14px;padding:6px;box-shadow:0 0 14px rgba(255,0,127,.3);transition:.3s}
 .foto-card:hover{transform:translateY(-4px);border-color:#ffe600;box-shadow:0 0 18px rgba(255,230,0,.6)}
-.foto-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;display:block}
+.foto-card img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;display:block;background:#160e30}
 .foto-card p{font-size:.75rem;color:#f0e6ff;margin-top:6px;font-weight:600;line-height:1.25}
 .countdown{display:flex;justify-content:center;gap:10px;margin:18px 0;flex-wrap:wrap}
 .box{background:rgba(10,6,25,.85);border:1.5px solid #00f3ff;box-shadow:0 0 12px rgba(0,243,255,.3);border-radius:14px;padding:10px 6px;min-width:76px}
@@ -34,15 +39,18 @@ h1{font-family:'Pacifico',cursive;font-size:2.5rem;text-shadow:0 0 5px #fff,0 0 
 .assinatura{font-family:'Pacifico',cursive;font-size:1.45rem;color:#00f3ff;text-shadow:0 0 10px #00f3ff;margin-top:14px}
 .btn-fogos{margin-top:14px;padding:9px 20px;font-size:.85rem;font-weight:600;color:#ffe600;background:rgba(255,230,0,.1);border:1.5px solid #ffe600;border-radius:50px;cursor:pointer;transition:.3s}
 .btn-fogos:hover{background:#ffe600;color:#070510}
-#yt{position:fixed;top:-100px;left:-100px;width:10px;height:10px;opacity:.01;pointer-events:none}
 @media(max-width:500px){h1{font-size:2rem}.foto-card{width:calc(33.333% - 7px);padding:4px}.foto-card p{font-size:.66rem}.box{min-width:65px}.box span{font-size:1.4rem}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="yt"></div>
 <div class="container">
-    <button class="music-btn" id="mBtn" onclick="toggleMusic()">🎵 Tocar música: Djavan - Oceano</button>
+    <div class="music-box">
+        <button class="music-btn" id="mBtn" onclick="toggleMusic()">🎵 Tocar música: Djavan - Oceano</button>
+        <div class="yt-wrap" id="ytWrap">
+            <div id="yt"></div>
+        </div>
+    </div>
     <p class="sub">Nossos momentos & Contagem para 2027</p>
     <h1>Feliz Ano Novo, Meu Amor ❤️</h1>
     <div class="galeria">
@@ -73,9 +81,36 @@ h1{font-family:'Pacifico',cursive;font-size:2.5rem;text-shadow:0 0 5px #fff,0 0 
 <script src="https://youtube.com"></script>
 <script>
 let pl,on=0,st=0;
-function onYouTubeIframeAPIReady(){pl=new YT.Player('yt',{height:'10',width:'10',videoId:'P-lxOj0XpEE',playerVars:{playsinline:1,loop:1,playlist:'P-lxOj0XpEE'},events:{onStateChange:e=>{const b=document.getElementById('mBtn');on=e.data===1;b.classList.toggle('playing',on);b.innerText=on?'⏸️ Pausar: Djavan - Oceano':'🎵 Tocar música: Djavan - Oceano'}}})}
-function toggleMusic(){if(pl&&pl.playVideo){st=1;on?pl.pauseVideo():pl.playVideo()}}
-function abrirCarta(){document.getElementById('cartaBox').classList.add('aberta');document.getElementById('btnAbrir').style.display='none';rajada();if(!st&&pl&&pl.playVideo){st=1;pl.playVideo()}setTimeout(()=>document.getElementById('cartaBox').scrollIntoView({behavior:'smooth',block:'nearest'}),100)}
+function onYouTubeIframeAPIReady(){
+    pl=new YT.Player('yt',{
+        height:'80',
+        width:'100%',
+        videoId:'P-lxOj0XpEE',
+        playerVars:{playsinline:1,loop:1,playlist:'P-lxOj0XpEE'},
+        events:{
+            onStateChange:e=>{
+                const b=document.getElementById('mBtn');
+                on=e.data===1;
+                b.classList.toggle('playing',on);
+                b.innerText=on?'⏸️ Pausar: Djavan - Oceano':'🎵 Tocar música: Djavan - Oceano';
+            }
+        }
+    });
+}
+function toggleMusic(){
+    document.getElementById('ytWrap').classList.add('ativo');
+    if(pl&&pl.playVideo){
+        st=1;
+        on?pl.pauseVideo():pl.playVideo();
+    }
+}
+function abrirCarta(){
+    document.getElementById('cartaBox').classList.add('aberta');
+    document.getElementById('btnAbrir').style.display='none';
+    rajada();
+    if(!st){toggleMusic();}
+    setTimeout(()=>document.getElementById('cartaBox').scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
 const tgt=new Date("Jan 1, 2027 00:00:00").getTime(),f=n=>n<10?"0"+n:n;
 function upd(){const t=tgt-Date.now();if(t<=0)return document.getElementById("cd").innerHTML="<h2 style='color:#ffe600;text-shadow:0 0 12px #ffe600'>🎉 FELIZ 2027, MEU AMOR! 🎉</h2>";d.innerText=f(t/864e5|0);h.innerText=f(t%864e5/36e5|0);m.innerText=f(t%36e5/6e4|0);s.innerText=f(t%6e4/1e3|0)}
 setInterval(upd,1e3);upd();
