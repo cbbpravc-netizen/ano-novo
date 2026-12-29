@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -482,14 +481,12 @@ function toggleMusic() {
 
 function abrirCarta() {
 
-    // Iniciar música pelo clique do usuário
     iniciarMusica();
 
     document.getElementById('cartaBox').classList.add('aberta');
 
     document.getElementById('btnAbrir').style.display = 'none';
 
-    // Grande espetáculo com o nome Rayssa
     fogosRayssa();
 
     setTimeout(function() {
@@ -646,7 +643,8 @@ function criarNomeRayssa() {
     temporario.width = largura;
     temporario.height = altura;
 
-    const fonte = Math.min(largura * 0.17, 110);
+    // Mesmo tamanho do texto final
+    const fonte = Math.min(largura * 0.25, 150);
 
     tc.font = `800 ${fonte}px Montserrat`;
     tc.textAlign = 'center';
@@ -688,14 +686,15 @@ function criarNomeRayssa() {
     nomeInicio = Date.now();
 }
 
-// DESENHAR NOME COM ALTA LEGIBILIDADE
+// NOME RAYSSA - VISUAL ORIGINAL, MAIOR E COM BRILHO
 
 function desenharNomeRayssa() {
 
     const largura = window.innerWidth;
     const altura = window.innerHeight;
 
-    const tamanho = Math.min(largura * 0.19, 115);
+    // Nome maior, adaptado ao tamanho da tela
+    const tamanho = Math.min(largura * 0.25, 150);
 
     const nomeY = altura * 0.34;
 
@@ -705,48 +704,29 @@ function desenharNomeRayssa() {
     x.textBaseline = 'middle';
     x.font = `800 ${tamanho}px Montserrat`;
 
-    // Fundo escuro para destacar as letras
-    const textoLargura = Math.min(largura * .88, tamanho * 4.1);
+    // Brilho rosa suave
+    x.shadowColor = '#ff1493';
+    x.shadowBlur = 35;
 
-    x.fillStyle = 'rgba(7,5,16,0.72)';
-    x.beginPath();
-    x.roundRect(
-        largura / 2 - textoLargura / 2 - 18,
-        nomeY - tamanho * .72,
-        textoLargura + 36,
-        tamanho * 1.45,
-        22
-    );
-    x.fill();
-
-    // Contorno escuro para melhorar a leitura
+    // Contorno rosa delicado
     x.lineJoin = 'round';
-    x.lineWidth = 12;
-    x.strokeStyle = '#70002f';
-    x.shadowColor = '#ff007f';
-    x.shadowBlur = 30;
+    x.lineWidth = 3;
+    x.strokeStyle = '#ff69b4';
     x.strokeText('Rayssa', largura / 2, nomeY);
 
-    // Contorno rosa luminoso
-    x.lineWidth = 5;
-    x.strokeStyle = '#ff4da6';
-    x.shadowColor = '#ff007f';
-    x.shadowBlur = 25;
-    x.strokeText('Rayssa', largura / 2, nomeY);
-
-    // Letras brancas com leve tom rosado
+    // Degradê branco e rosa
     const gradiente = x.createLinearGradient(
-        0, nomeY - tamanho / 2,
-        0, nomeY + tamanho / 2
+        0,
+        nomeY - tamanho / 2,
+        0,
+        nomeY + tamanho / 2
     );
 
     gradiente.addColorStop(0, '#ffffff');
-    gradiente.addColorStop(.5, '#ffe3f1');
-    gradiente.addColorStop(1, '#ff80ab');
+    gradiente.addColorStop(0.5, '#ffb6d9');
+    gradiente.addColorStop(1, '#ff1493');
 
     x.fillStyle = gradiente;
-    x.shadowColor = '#ff007f';
-    x.shadowBlur = 24;
     x.fillText('Rayssa', largura / 2, nomeY);
 
     x.restore();
@@ -904,7 +884,7 @@ function fogosRayssa() {
             }
         }
 
-        // Texto sólido por cima das partículas para ficar legível
+        // Texto sólido por cima das partículas
         desenharNomeRayssa();
     }
 
