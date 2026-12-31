@@ -38,6 +38,120 @@ body {
     pointer-events: none;
 }
 
+/* CELEBRAÇÃO DA VIRADA */
+
+#celebracao {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(7,5,16,.82);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .7s, visibility .7s;
+}
+
+#celebracao.visivel {
+    opacity: 1;
+    visibility: visible;
+}
+
+.mensagem-virada {
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+    padding: 35px 20px;
+    border: 2px solid rgba(255,0,127,.8);
+    border-radius: 25px;
+    background: linear-gradient(
+        135deg,
+        rgba(30,5,45,.96),
+        rgba(65,5,55,.94),
+        rgba(10,10,45,.96)
+    );
+    box-shadow:
+        0 0 25px #ff007f,
+        0 0 60px rgba(255,0,127,.6),
+        inset 0 0 30px rgba(0,243,255,.15);
+    transform: scale(.5) translateY(40px);
+    opacity: 0;
+}
+
+#celebracao.visivel .mensagem-virada {
+    animation: entradaMensagem 1.2s cubic-bezier(.2,.8,.2,1) forwards;
+}
+
+.mensagem-virada h2 {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    line-height: 1.4;
+    color: #fff;
+    text-shadow:
+        0 0 8px #fff,
+        0 0 18px #ff007f,
+        0 0 35px #ff007f,
+        0 0 55px #ff007f;
+    animation: brilhoMensagem 2s ease-in-out infinite alternate;
+}
+
+.mensagem-virada p {
+    margin-top: 15px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #00f3ff;
+    text-shadow: 0 0 12px #00f3ff;
+}
+
+.emoji-virada {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 12px;
+    animation: coracaoPulsando 1s infinite alternate;
+}
+
+@keyframes entradaMensagem {
+    0% {
+        opacity: 0;
+        transform: scale(.5) translateY(40px);
+    }
+    70% {
+        opacity: 1;
+        transform: scale(1.08) translateY(-5px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes brilhoMensagem {
+    from {
+        text-shadow:
+            0 0 8px #fff,
+            0 0 18px #ff007f,
+            0 0 30px #ff007f;
+    }
+    to {
+        text-shadow:
+            0 0 12px #fff,
+            0 0 25px #00f3ff,
+            0 0 50px #ff007f;
+    }
+}
+
+@keyframes coracaoPulsando {
+    from { transform: scale(1); }
+    to { transform: scale(1.3); }
+}
+
+/* CONTAINER */
+
 .container {
     position: relative;
     z-index: 2;
@@ -294,6 +408,14 @@ h1 {
     .container {
         padding: 22px 14px;
     }
+
+    .mensagem-virada {
+        padding: 28px 14px;
+    }
+
+    .mensagem-virada p {
+        font-size: .8rem;
+    }
 }
 </style>
 </head>
@@ -302,6 +424,24 @@ h1 {
 
 <canvas id="c"></canvas>
 <div id="yt"></div>
+
+<!-- MENSAGEM ESPECIAL DA VIRADA -->
+
+<div id="celebracao">
+    <div class="mensagem-virada">
+        <span class="emoji-virada">❤️✨🥂</span>
+
+        <h2>
+            Eu te amo, meu amor!
+            Feliz ano novo,
+            minha princesa!
+        </h2>
+
+        <p>
+            QUE 2027 SEJA INCRÍVEL PARA NÓS DOIS! ❤️
+        </p>
+    </div>
+</div>
 
 <div class="container">
 
@@ -505,6 +645,70 @@ const tgt = new Date('2027-01-01T00:00:00-03:00').getTime();
 
 const f = n => String(n).padStart(2, '0');
 
+let celebracaoIniciada = false;
+let intervaloCelebracao = null;
+let temporizadorMensagem = null;
+
+function iniciarCelebracao() {
+
+    if (celebracaoIniciada) return;
+
+    celebracaoIniciada = true;
+
+    // Primeira comemoração imediatamente
+    celebrarVirada();
+
+    // Repete a cada 10 segundos
+    intervaloCelebracao = setInterval(function() {
+        celebrarVirada();
+    }, 10000);
+}
+
+function celebrarVirada() {
+
+    const tela = document.getElementById('celebracao');
+
+    // Reinicia a animação da mensagem
+    tela.classList.remove('visivel');
+
+    void tela.offsetWidth;
+
+    tela.classList.add('visivel');
+
+    // Grande sequência de fogos
+    rajada();
+
+    setTimeout(() => {
+        boom(
+            window.innerWidth * .2,
+            window.innerHeight * .3,
+            55
+        );
+
+        boom(
+            window.innerWidth * .8,
+            window.innerHeight * .3,
+            55
+        );
+    }, 500);
+
+    setTimeout(() => {
+        boom(
+            window.innerWidth * .5,
+            window.innerHeight * .2,
+            70
+        );
+    }, 1100);
+
+    // Esconde a mensagem depois de 7 segundos.
+    // Os fogos e as partículas continuam funcionando.
+    clearTimeout(temporizadorMensagem);
+
+    temporizadorMensagem = setTimeout(function() {
+        tela.classList.remove('visivel');
+    }, 7000);
+}
+
 function upd() {
 
     const t = tgt - Date.now();
@@ -513,6 +717,8 @@ function upd() {
 
         document.getElementById('cd').innerHTML =
         '<h2 style="color:#ffe600;text-shadow:0 0 12px #ffe600">🎉 FELIZ 2027, MEU AMOR! 🎉</h2>';
+
+        iniciarCelebracao();
 
         return;
     }
@@ -540,13 +746,11 @@ const x = c.getContext('2d', { alpha: true });
 
 const celular = window.innerWidth < 600;
 
-// Limites para evitar sobrecarga
 const LIMITE_FOGOS = celular ? 180 : 280;
 const LIMITE_CHUVA = celular ? 100 : 160;
 
 function rs() {
 
-    // Resolução reduzida em celulares
     const dpr = Math.min(window.devicePixelRatio || 1, celular ? 1.2 : 1.5);
 
     c.width = Math.floor(window.innerWidth * dpr);
@@ -577,7 +781,6 @@ let nomeAtivo = false;
 let nomeInicio = 0;
 let abaVisivel = true;
 
-// Pausa quando a pessoa sai da página
 document.addEventListener('visibilitychange', function() {
     abaVisivel = !document.hidden;
 });
@@ -677,7 +880,6 @@ function criarNomeRayssa() {
 
     nomeParticulas = [];
 
-    // Densidade equilibrada para celular
     const passo = celular ? 6 : 5;
 
     for (let py = 0; py < altura; py += passo) {
@@ -730,7 +932,7 @@ function fogosRayssa() {
     }, 1200);
 }
 
-// ANIMAÇÃO PRINCIPAL OTIMIZADA
+// ANIMAÇÃO PRINCIPAL
 
 let ultimoQuadro = 0;
 
@@ -740,7 +942,6 @@ function loop(tempo) {
 
     if (!abaVisivel) return;
 
-    // Limita a taxa de quadros em celulares
     if (celular && tempo - ultimoQuadro < 25) return;
 
     ultimoQuadro = tempo;
@@ -822,7 +1023,8 @@ function loop(tempo) {
         x.restore();
     }
 
-    // NOME FORMADO SOMENTE POR PARTÍCULAS
+    // NOME FORMADO POR PARTÍCULAS
+
     if (nomeAtivo) {
 
         const tempoNome = Date.now() - nomeInicio;
@@ -839,7 +1041,6 @@ function loop(tempo) {
             x.globalAlpha = .95;
             x.fillStyle = p.col;
 
-            // Brilho reduzido para melhorar desempenho
             x.shadowColor = p.col;
             x.shadowBlur = celular ? 4 : 7;
 
@@ -877,7 +1078,6 @@ function loop(tempo) {
     }
 }
 
-// Inicia a animação
 requestAnimationFrame(loop);
 
 </script>
